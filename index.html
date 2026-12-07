@@ -204,6 +204,13 @@ section .wrap { display: grid; gap: 36px; }
 .sclear:hover { background: var(--surface); color: var(--fg); }
 .tabs.dim .tab[aria-selected="true"] { background: var(--surface); color: var(--fg); border-color: var(--line); }
 .nomatch { font-size: 0.9rem; color: var(--muted); padding: 6px 4px; }
+.row .sv { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; }
+.row .sv button { font: 500 0.74rem/1 var(--sans); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.row .sv button i { font-style: normal; font-family: var(--mono); opacity: 0.8; }
+.row .sv button[aria-pressed="true"] { background: #DDF3F0; border-color: #2BB3A3; color: #0F5C53; }
+.row .sv.one { justify-self: start; font: 500 0.72rem/1 var(--sans); padding: 5px 9px; border-radius: 999px; background: var(--tint); color: var(--accent-text); }
+:root[data-theme="dark"] .row .sv button[aria-pressed="true"] { background: rgba(79,209,193,0.14); color: #4FD1C1; border-color: #4FD1C1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .row .sv button[aria-pressed="true"] { background: rgba(79,209,193,0.14); color: #4FD1C1; border-color: #4FD1C1; } }
 .row .grp { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); display: block; margin-top: 2px; }
 .row .grp[hidden] { display: none; }
 
@@ -438,9 +445,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
     <div class="port" aria-hidden="true">
       <svg class="ring" viewBox="0 0 400 400">
-        <defs><clipPath id="glass"><circle cx="200" cy="200" r="128"/></clipPath></defs>
-        <circle cx="200" cy="200" r="176" fill="none" stroke="url(#foil)" stroke-width="40"/>
-        <circle cx="200" cy="200" r="150" fill="none" stroke="#4FD1C1" stroke-opacity="0.35" stroke-width="2"/>
+        <defs><clipPath id="glass"><circle cx="200" cy="200" r="128"/></clipPath><linearGradient id="door" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9EEBE1"/><stop offset=".35" stop-color="#4FD1C1"/><stop offset=".7" stop-color="#2BB3A3"/><stop offset="1" stop-color="#6FDCCF"/></linearGradient></defs>
+        <circle cx="200" cy="200" r="176" fill="none" stroke="url(#door)" stroke-width="40"/>
+        <circle cx="200" cy="200" r="150" fill="none" stroke="#14204A" stroke-opacity="0.35" stroke-width="2"/>
         <circle cx="200" cy="200" r="128" fill="#F4EEE3"/>
         <g clip-path="url(#glass)">
           <g class="wave back"><path d="M0 214c25-16 50-16 75 0s50 16 75 0 50-16 75 0 50 16 75 0 50-16 75 0 50 16 75 0 50-16 75 0 50 16 75 0V400H0Z" fill="#4FD1C1" fill-opacity="0.55"/></g>
@@ -682,57 +689,66 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   // Replace with the shop's WhatsApp number, digits only with country code, e.g. "919812345678".
   var WA_NUMBER = "919181761501";
 
+  // Each item lists the services it can take, cheapest first. s: { wf: wash and fold, wi: wash, steam iron and fold, dc: dry clean, cl: clean }
+  var SVC = { wf: "Wash & fold", wi: "Wash & iron", dc: "Dry clean", cl: "Clean" };
   var ITEMS = [
-    { g: "By weight", id: "kgi", name: "Wash and steam iron", note: "Per kg", price: 99, unit: " kg" },
-    { g: "By weight", id: "kgf", name: "Wash and fold", note: "Per kg, no ironing", price: 59, unit: " kg" },
-    { g: "Duty wear", id: "scrub", name: "Hospital uniform set", note: "Top and pant, separate hot wash", price: 129 },
-    { g: "Duty wear", id: "coat", name: "White coat or apron", note: "Separate hot wash, ironed", price: 79 },
-    { g: "Men", id: "shirt", name: "Shirt or T-shirt", note: "Per piece", price: 69 },
-    { g: "Men", id: "pant", name: "Trousers or jeans", note: "Per piece", price: 69 },
-    { g: "Men", id: "kurta", name: "Kurta", note: "Per piece", price: 79 },
-    { g: "Men", id: "paijama", name: "Paijama", note: "Per piece", price: 59 },
-    { g: "Men", id: "jumper", name: "Jumper or sweater", note: "Per piece", price: 149 },
-    { g: "Men", id: "jacket", name: "Jacket", note: "Per piece", price: 199 },
-    { g: "Men", id: "blazer", name: "Coat or blazer", note: "Dry clean", price: 200 },
-    { g: "Men", id: "suit2", name: "Suit, 2 piece", note: "Dry clean", price: 269 },
-    { g: "Men", id: "suit3", name: "Suit, 3 piece", note: "Dry clean", price: 349 },
-    { g: "Women", id: "plain", name: "Mekhela chador, plain", note: "Dry clean", price: 179 },
-    { g: "Women", id: "pat", name: "Mekhela chador, pat silk", note: "Dry clean", price: 399 },
-    { g: "Women", id: "muga", name: "Mekhela chador, muga", note: "Dry clean", price: 449 },
-    { g: "Women", id: "saree", name: "Saree", note: "From, depends on fabric", price: 149 },
-    { g: "Women", id: "suitl", name: "Ladies suit, 2 piece", note: "From", price: 149 },
-    { g: "Women", id: "top", name: "Ladies top", note: "From", price: 59 },
-    { g: "Women", id: "lehenga", name: "Lehenga", note: "From", price: 249 },
-    { g: "Women", id: "shawl", name: "Shawl", note: "From", price: 99 },
-    { g: "Women", id: "dupatta", name: "Dupatta", note: "From", price: 30 },
-    { g: "Home", id: "sheet1", name: "Bedsheet, single", note: "Wash and iron", price: 70 },
-    { g: "Home", id: "sheet2", name: "Bedsheet, double", note: "Wash and iron", price: 110 },
-    { g: "Home", id: "pillow", name: "Pillow cover", note: "Per piece", price: 30 },
-    { g: "Home", id: "blank1", name: "Blanket, single", note: "From", price: 249 },
-    { g: "Home", id: "blank2", name: "Blanket, double", note: "From", price: 349 },
-    { g: "Home", id: "quilt", name: "Quilt", note: "From", price: 249 },
-    { g: "Home", id: "curtain", name: "Curtain", note: "From, per panel", price: 120 },
-    { g: "Home", id: "toy", name: "Soft toy", note: "From", price: 120 },
-    { g: "Home", id: "carpet", name: "Carpet", note: "Per sq ft", price: 25, unit: " sq ft" },
-    { g: "Shoes", id: "shoek", name: "Shoes, kids pair", note: "Deep clean", price: 149 },
-    { g: "Shoes", id: "shoea", name: "Shoes, adult pair", note: "Deep clean", price: 199 },
-    { g: "Shoes", id: "leather", name: "Leather shoes", note: "Clean and polish", price: 300 },
-    { g: "Shoes", id: "suede", name: "Suede shoes", note: "Specialist clean", price: 350 },
-    { g: "Shoes", id: "boots", name: "Boots", note: "Per pair", price: 400 },
-    { g: "Shoes", id: "socks", name: "Socks", note: "Per pair", price: 20 }
+    { g: "By weight", id: "kgf", name: "Wash and fold", note: "Per kg, no ironing", s: { wf: 59 }, unit: " kg" },
+    { g: "By weight", id: "kgi", name: "Wash and steam iron", note: "Per kg, ironed and folded", s: { wi: 99 }, unit: " kg" },
+    { g: "Duty wear", id: "scrub", name: "Hospital uniform set", note: "Top and pant, separate hot wash", s: { wf: 99, wi: 129 } },
+    { g: "Duty wear", id: "coat", name: "White coat or apron", note: "Separate hot wash", s: { wf: 59, wi: 79 } },
+    { g: "Men", id: "shirt", name: "Shirt or T-shirt", note: "Per piece", s: { wf: 49, wi: 69, dc: 99 } },
+    { g: "Men", id: "pant", name: "Trousers or jeans", note: "Per piece", s: { wf: 49, wi: 69, dc: 109 } },
+    { g: "Men", id: "kurta", name: "Kurta", note: "Per piece", s: { wf: 59, wi: 79, dc: 129 } },
+    { g: "Men", id: "paijama", name: "Paijama", note: "Per piece", s: { wf: 39, wi: 59 } },
+    { g: "Men", id: "jumper", name: "Jumper or sweater", note: "Per piece", s: { wf: 109, dc: 149 } },
+    { g: "Men", id: "jacket", name: "Jacket", note: "Per piece", s: { wf: 149, dc: 199 } },
+    { g: "Men", id: "blazer", name: "Coat or blazer", note: "Per piece", s: { dc: 200 } },
+    { g: "Men", id: "suit2", name: "Suit, 2 piece", note: "Per set", s: { dc: 269 } },
+    { g: "Men", id: "suit3", name: "Suit, 3 piece", note: "Per set", s: { dc: 349 } },
+    { g: "Women", id: "plain", name: "Mekhela chador, plain", note: "Per set", s: { dc: 179 } },
+    { g: "Women", id: "pat", name: "Mekhela chador, pat silk", note: "Per set", s: { dc: 399 } },
+    { g: "Women", id: "muga", name: "Mekhela chador, muga", note: "Per set", s: { dc: 449 } },
+    { g: "Women", id: "saree", name: "Saree", note: "From, depends on fabric", s: { wi: 149, dc: 199 } },
+    { g: "Women", id: "suitl", name: "Ladies suit, 2 piece", note: "From", s: { wf: 99, wi: 149, dc: 199 } },
+    { g: "Women", id: "top", name: "Ladies top", note: "From", s: { wf: 39, wi: 59, dc: 99 } },
+    { g: "Women", id: "lehenga", name: "Lehenga", note: "From", s: { dc: 249 } },
+    { g: "Women", id: "shawl", name: "Shawl", note: "From", s: { wf: 79, dc: 129 } },
+    { g: "Women", id: "dupatta", name: "Dupatta", note: "From", s: { wf: 20, wi: 30, dc: 69 } },
+    { g: "Home", id: "sheet1", name: "Bedsheet, single", note: "Per piece", s: { wf: 49, wi: 70 } },
+    { g: "Home", id: "sheet2", name: "Bedsheet, double", note: "Per piece", s: { wf: 79, wi: 110 } },
+    { g: "Home", id: "pillow", name: "Pillow cover", note: "Per piece", s: { wf: 20, wi: 30 } },
+    { g: "Home", id: "blank1", name: "Blanket, single", note: "From", s: { wf: 249, dc: 349 } },
+    { g: "Home", id: "blank2", name: "Blanket, double", note: "From", s: { wf: 349, dc: 449 } },
+    { g: "Home", id: "quilt", name: "Quilt", note: "From", s: { wf: 249, dc: 349 } },
+    { g: "Home", id: "curtain", name: "Curtain", note: "From, per panel", s: { wf: 90, wi: 120, dc: 180 } },
+    { g: "Home", id: "toy", name: "Soft toy", note: "From", s: { wf: 120 } },
+    { g: "Home", id: "carpet", name: "Carpet", note: "Shampoo clean, per sq ft", s: { cl: 25 }, unit: " sq ft" },
+    { g: "Shoes", id: "shoek", name: "Shoes, kids pair", note: "Deep clean", s: { cl: 149 } },
+    { g: "Shoes", id: "shoea", name: "Shoes, adult pair", note: "Deep clean", s: { cl: 199 } },
+    { g: "Shoes", id: "leather", name: "Leather shoes", note: "Clean and polish", s: { cl: 300 } },
+    { g: "Shoes", id: "suede", name: "Suede shoes", note: "Specialist clean", s: { cl: 350 } },
+    { g: "Shoes", id: "boots", name: "Boots", note: "Per pair", s: { cl: 400 } },
+    { g: "Shoes", id: "socks", name: "Socks", note: "Per pair", s: { wf: 20 } }
   ];
-  var qty = {};
+  var qty = {}, pick = {};
+  function svcs(it) { return Object.keys(it.s); }
   var list = document.getElementById("list");
   var html = "", lastG = "";
   ITEMS.forEach(function (it) {
-    qty[it.id] = 0;
+    var keys = svcs(it);
+    qty[it.id] = {}; keys.forEach(function (k) { qty[it.id][k] = 0; });
+    pick[it.id] = keys[0];
     var syn = { scrub: "scrubs uniform nurse doctor", coat: "apron labcoat lab coat doctor", shirt: "tshirt tee", pant: "pant pants jeans", kurta: "kurti", jumper: "sweater woollen", sheet1: "bed sheet chadar", sheet2: "bed sheet chadar", blank1: "kambal razai", blank2: "kambal razai", quilt: "razai comforter", plain: "mekhla", pat: "mekhla silk", muga: "mekhla silk", suitl: "salwar churidar", kgf: "bulk weight", kgi: "bulk weight iron", shoek: "sneakers", shoea: "sneakers" }[it.id] || "";
-    var key = (it.name + " " + it.note + " " + it.g + " " + syn).toLowerCase().replace(/[^a-z0-9 ]/g, " ");
-    html += '<div class="row" data-g="' + it.g + '" data-k="' + key + '"><div class="nm"><b>' + it.name + '<span class="grp" hidden>' + it.g + '</span></b><span>' + it.note + '</span></div>' +
-      '<span class="pr">₹' + it.price + '</span>' +
+    var key = (it.name + " " + it.note + " " + it.g + " " + syn + " " + keys.map(function (k) { return SVC[k]; }).join(" ")).toLowerCase().replace(/[^a-z0-9 ]/g, " ");
+    var sv = keys.length > 1
+      ? '<span class="sv" role="group" aria-label="Service for ' + it.name + '">' + keys.map(function (k, i) {
+          return '<button type="button" data-id="' + it.id + '" data-sv="' + k + '" aria-pressed="' + (i === 0) + '">' + SVC[k] + ' <i>₹' + it.s[k] + '</i></button>'; }).join("") + '</span>'
+      : '<span class="sv one">' + (keys[0] === "dc" ? "Dry clean only" : keys[0] === "cl" ? it.note : SVC[keys[0]]) + '</span>';
+    html += '<div class="row" data-g="' + it.g + '" data-k="' + key + '"><div class="nm"><b>' + it.name + '<span class="grp" hidden>' + it.g + '</span></b><span>' + (keys[0] === "cl" ? (it.unit ? "Per" + it.unit : "Per pair") : it.note) + '</span></div>' +
+      '<span class="pr" id="pr-' + it.id + '">₹' + it.s[keys[0]] + '</span>' +
       '<span class="qty"><button type="button" id="m-' + it.id + '" aria-label="Remove one ' + it.name + '">−</button>' +
       '<output id="q-' + it.id + '">0</output>' +
-      '<button type="button" id="p-' + it.id + '" aria-label="Add one ' + it.name + '">+</button></span></div>';
+      '<button type="button" id="p-' + it.id + '" aria-label="Add one ' + it.name + '">+</button></span>' + sv + '</div>';
   });
   list.innerHTML = html;
 
@@ -750,12 +766,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   function build() {
     var lines = [], total = 0, rows = [], count = 0;
     ITEMS.forEach(function (it) {
-      var q = qty[it.id];
-      document.getElementById("q-" + it.id).textContent = q;
-      if (q > 0) {
-        lines.push("• " + it.name + " × " + q + (it.unit || "") + "  " + inr(q * it.price)); total += q * it.price; count += 1;
-        rows.push('<li><span>' + esc(it.name) + ' × ' + q + (it.unit || "") + '</span><span>' + inr(q * it.price) + '</span></li>');
-      }
+      var keys = svcs(it);
+      document.getElementById("q-" + it.id).textContent = qty[it.id][pick[it.id]];
+      document.getElementById("pr-" + it.id).textContent = "₹" + it.s[pick[it.id]];
+      keys.forEach(function (k) {
+        var q = qty[it.id][k]; if (!q) return;
+        var label = it.name + (keys.length > 1 || k === "dc" ? " (" + SVC[k].toLowerCase() + ")" : "");
+        lines.push("• " + label + " × " + q + (it.unit || "") + "  " + inr(q * it.s[k])); total += q * it.s[k]; count += 1;
+        rows.push('<li><span>' + esc(label) + ' × ' + q + (it.unit || "") + '</span><span>' + inr(q * it.s[k]) + '</span></li>');
+      });
     });
     totalEl.textContent = inr(total);
     reviewEl.innerHTML = rows.join("");
@@ -781,9 +800,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
   list.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    var id = b.id.slice(2);
-    if (b.id[0] === "p") qty[id] = Math.min(qty[id] + 1, 99);
-    if (b.id[0] === "m") qty[id] = Math.max(qty[id] - 1, 0);
+    if (b.hasAttribute("data-sv")) {
+      var sid = b.getAttribute("data-id"); pick[sid] = b.getAttribute("data-sv");
+      b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      build(); return;
+    }
+    var id = b.id.slice(2), k = pick[id];
+    if (b.id[0] === "p") qty[id][k] = Math.min(qty[id][k] + 1, 99);
+    if (b.id[0] === "m") qty[id][k] = Math.max(qty[id][k] - 1, 0);
     build();
   });
   nameEl.addEventListener("input", build);
@@ -836,7 +860,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   tabsEl.addEventListener("click", function (e) { var t = e.target.closest(".tab"); if (t) showGroup(t.getAttribute("data-g")); });
   function updateCounts() {
     groups.forEach(function (g, i) {
-      var n = 0; ITEMS.forEach(function (it) { if (it.g === g && qty[it.id] > 0) n += 1; });
+      var n = 0; ITEMS.forEach(function (it) { if (it.g === g) svcs(it).forEach(function (k) { if (qty[it.id][k] > 0) n += 1; }); });
       var ct = document.querySelector("#tab-" + i + " .ct"); ct.textContent = n; ct.hidden = n === 0;
     });
   }
