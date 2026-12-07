@@ -1,6 +1,6 @@
 # Kaapur Care
 
-Website for Kaapur Care, laundry and dry cleaning in front of Tezpur Medical College, Bihaguri, Tezpur.
+Website for Kaapur Care, laundry and dry cleaning in front of Tezpur Medical College, Tumuki, Tezpur.
 
 Live at https://kaapurcare.com (GitHub Pages, DNS on Namecheap).
 
