@@ -148,6 +148,7 @@ section .wrap { display: grid; gap: 36px; }
 
 /* Services */
 .services { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+@media (min-width: 1000px) { .services { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .svc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; display: grid; gap: 10px; align-content: start; }
 .svc .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--neel); color: var(--muga); display: grid; place-items: center; }
 .svc h3 { font-family: var(--serif); font-size: 1.2rem; }
@@ -484,7 +485,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         <div class="svc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h15a3 3 0 0 0 3-3V9H9a6 6 0 0 0-6 6Z"/><path d="M8 13h.01M12 13h.01"/></svg></span><h3>Wash and steam iron</h3><p>Shirts, kurtas, trousers and uniforms, pressed and ready to wear.</p><span class="from">₹99 / kg or ₹69 / piece</span></div>
         <div class="svc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 4 6v4l3 1v10h10V11l3-1V6l-5-3a3 3 0 0 1-6 0Z"/><path d="M12 9v4M10 11h4"/></svg></span><h3>Hospital uniforms and white coats</h3><p>Washed in separate hot loads, ironed and sealed. Back in 24 hours.</p><span class="from">from ₹79 / piece</span></div>
         <div class="svc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 6 4 12h16Z"/><path d="M6 12v9h12v-9"/></svg></span><h3>Dry cleaning</h3><p>Pat and muga mekhela chadors, saris, suits, blazers and delicate fabrics.</p><span class="from">from ₹149 / piece</span></div>
-        <div class="svc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h18v3H3z"/><path d="M3 16c0-4 3-8 6-8l2 3c2 1 6 2 10 5"/></svg></span><h3>Shoe cleaning</h3><p>Sneakers, leather, suede and boots, deep cleaned and dried.</p><span class="from">from ₹149 / pair</span></div>
         <div class="svc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 14h18"/></svg></span><h3>Home and bedding</h3><p>Blankets, quilts, curtains, bedsheets and carpets, ready for winter.</p><span class="from">from ₹25 / sq ft</span></div>
       </div>
     </div>
@@ -708,6 +708,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     { g: "Men", id: "pant", name: "Trousers or jeans", note: "Per piece", s: { wf: 49, wi: 69, dc: 109 } },
     { g: "Men", id: "kurta", name: "Kurta", note: "Per piece", s: { wf: 59, wi: 79, dc: 129 } },
     { g: "Men", id: "paijama", name: "Paijama", note: "Per piece", s: { wf: 39, wi: 59 } },
+    { g: "Men", id: "socks", name: "Socks", note: "Per pair", s: { wf: 20 } },
     { g: "Men", id: "jumper", name: "Jumper or sweater", note: "Per piece", s: { wf: 109, dc: 149 } },
     { g: "Men", id: "jacket", name: "Jacket", note: "Per piece", s: { wf: 149, dc: 199 } },
     { g: "Men", id: "blazer", name: "Coat or blazer", note: "Per piece", s: { dc: 200 } },
@@ -730,13 +731,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     { g: "Home", id: "quilt", name: "Quilt", note: "From", s: { wf: 249, dc: 349 } },
     { g: "Home", id: "curtain", name: "Curtain", note: "From, per panel", s: { wf: 90, wi: 120, dc: 180 } },
     { g: "Home", id: "toy", name: "Soft toy", note: "From", s: { wf: 120 } },
-    { g: "Home", id: "carpet", name: "Carpet", note: "Shampoo clean, per sq ft", s: { cl: 25 }, unit: " sq ft" },
-    { g: "Shoes", id: "shoek", name: "Shoes, kids pair", note: "Deep clean", s: { cl: 149 } },
-    { g: "Shoes", id: "shoea", name: "Shoes, adult pair", note: "Deep clean", s: { cl: 199 } },
-    { g: "Shoes", id: "leather", name: "Leather shoes", note: "Clean and polish", s: { cl: 300 } },
-    { g: "Shoes", id: "suede", name: "Suede shoes", note: "Specialist clean", s: { cl: 350 } },
-    { g: "Shoes", id: "boots", name: "Boots", note: "Per pair", s: { cl: 400 } },
-    { g: "Shoes", id: "socks", name: "Socks", note: "Per pair", s: { wf: 20 } }
+    { g: "Home", id: "carpet", name: "Carpet", note: "Shampoo clean, per sq ft", s: { cl: 25 }, unit: " sq ft" }
   ];
   var qty = {}, pick = {};
   function svcs(it) { return Object.keys(it.s); }
@@ -746,7 +741,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     var keys = svcs(it);
     qty[it.id] = {}; keys.forEach(function (k) { qty[it.id][k] = 0; });
     pick[it.id] = keys[0];
-    var syn = { scrub: "scrubs uniform nurse doctor", coat: "apron labcoat lab coat doctor", shirt: "tshirt tee", pant: "pant pants jeans", kurta: "kurti", jumper: "sweater woollen", sheet1: "bed sheet chadar", sheet2: "bed sheet chadar", blank1: "kambal razai", blank2: "kambal razai", quilt: "razai comforter", plain: "mekhla", pat: "mekhla silk", muga: "mekhla silk", suitl: "salwar churidar", kgf: "bulk weight", kgi: "bulk weight iron", shoek: "sneakers", shoea: "sneakers" }[it.id] || "";
+    var syn = { scrub: "scrubs uniform nurse doctor", coat: "apron labcoat lab coat doctor", shirt: "tshirt tee", pant: "pant pants jeans", kurta: "kurti", jumper: "sweater woollen", sheet1: "bed sheet chadar", sheet2: "bed sheet chadar", blank1: "kambal razai", blank2: "kambal razai", quilt: "razai comforter", plain: "mekhla", pat: "mekhla silk", muga: "mekhla silk", suitl: "salwar churidar", kgf: "bulk weight", kgi: "bulk weight iron" }[it.id] || "";
     var key = (it.name + " " + it.note + " " + it.g + " " + syn + " " + keys.map(function (k) { return SVC[k]; }).join(" ")).toLowerCase().replace(/[^a-z0-9 ]/g, " ");
     var sv = keys.length > 1
       ? '<span class="sv" role="group" aria-label="Service for ' + it.name + '">' + keys.map(function (k, i) {
